@@ -2,9 +2,8 @@ import Chat from "../models/chatModel.js";
 import { GoogleGenAI } from "@google/genai";
 
 // Initialize the Google Gen AI client.
-// It automatically picks up process.env.GEMINI_API_KEY by default.
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const GEMINI_MODEL = "gemini-3.5-flash"; // Or use "gemini-2.5-flash" if available
+const GEMINI_MODEL = "gemini-2.5-flash"; // Or use "gemini-2.5-flash" if available
 
 // Send message and get response
 export const sendMessage = async (req, res) => {
@@ -22,7 +21,7 @@ export const sendMessage = async (req, res) => {
         return res.status(404).json({ error: "Chat not found" });
       }
     } else {
-      chat = new Chat({ messages: [] });
+      chat = new Chat({ user: req.user._id, messages: [] });
     }
 
     // Append the new user message to your database history
@@ -51,7 +50,7 @@ export const sendMessage = async (req, res) => {
 
     const botResponse = response.text || "I'm not sure how to respond to that.";
 
-    // Append the bot response to your database history
+    // Append the bot response to database history
     chat.messages.push({
       role: "assistant",
       content: botResponse,
@@ -74,8 +73,8 @@ export const sendMessage = async (req, res) => {
 // Get chat history
 export const getChatHistory = async (req, res) => {
   try {
-    const chats = await Chat.find().sort({ createdAt: -1 });
-    res.json(chats);
+    const chats = await Chat.find({ user: req.user._id }).sort({ createdAt: -1 });
+    res.json({ chats });
   } catch (error) {
     res.status(500).json({ error: "Error fetching chat history" });
   }

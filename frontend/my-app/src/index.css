@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@plugin "@tailwindcss/typography";
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -42,6 +44,36 @@
 
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
+}
+
+.ai-response .prose {
+  font-size: 17px;
+}
+
+.prose {
+  max-width: none;
+  color: #1a1a1a;
+}
+.prose code {
+  background: #f3f4f6 !important;
+  color: black;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.prose pre {
+  background: #ffffff;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid rgb(213, 213, 213);
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.prose th,
+.prose td {
+  border: 1px solid #ddd;
+  padding: 8px;
 }
 
 /* Smooth transitions */

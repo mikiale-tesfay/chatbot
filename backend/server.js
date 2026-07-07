@@ -1,6 +1,7 @@
 import express from "express";
 import axios from "axios";
 import "dotenv/config";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import mongoose from "mongoose";
 
@@ -13,9 +14,16 @@ import usersRouter from "./routes/userRoutes.js";
 
 const app = express();
 //connectDB();
-app.use(cors());
+app.use(
+  cors({
+    // origin: "http://localhost:5173",
+    origin: ["http://localhost:5173", "https://chatbot-backend-w9cw.onrender.com/api"],
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // MongoDB Connection
 mongoose
