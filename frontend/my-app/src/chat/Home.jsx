@@ -1,17 +1,19 @@
 import { useState, useEffect, useRef } from "react";
-import { Send, Bot, Loader2, AudioLines, SidebarIcon, Plus, Globe, BotIcon } from "lucide-react";
+import { Send, Bot, Loader2, AudioLines, SidebarIcon, Plus, Globe, BotIcon, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { API } from "../api/Axios";
 import { useAuth } from "../contexts/AuthContext";
 import ProfileSection from "../components/ProfilePopup";
 import Sidebar from "../components/Sidebar";
+import { Link } from "react-router-dom";
 
 function HomePage() {
   const { user } = useAuth();
 
   const [searchMode, setSearchMode] = useState(false);
   const [deepThink, setDeepThink] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const [chats, setChats] = useState([]);
   const [currentChat, setCurrentChat] = useState(null);
@@ -27,11 +29,14 @@ function HomePage() {
   };
 
   const fetchChats = async () => {
+    setIsLoading(true);
     try {
       const response = await API.get(`/chat/history`);
       setChats(response.data.chats || []);
     } catch (error) {
       console.error("Error fetching chats:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -58,6 +63,11 @@ function HomePage() {
 
   const sendMessage = async () => {
     if (!inputMessage.trim() || isLoading) return;
+
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
 
     const userMessage = inputMessage;
     setInputMessage("");
@@ -140,10 +150,48 @@ function HomePage() {
     { icon: "😄", label: "Tell me a joke" },
   ];
 
+  if (isLoading && messages.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-50">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+          <h1 className="text-2xl font-bold text-gray-900">Loading...</h1>
+        </div>
+      </div>
+    );
+  }
+
+  if (loginModalOpen) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-50 relative">
+        <div className="text-center bg-white p-8 rounded-lg shadow-md relative">
+          <X onClick={() => setLoginModalOpen(false)} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700" />
+          {/* SVG */}
+          <div className="mb-4">
+            <svg className="w-16 h-16 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+          </div>
+
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">Please Sign in to access the chat</h1>
+
+          <Link to="/auth" className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+            Sign in
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen bg-white overflow-hidden relative">
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/10 z-20 sm:hidden transition-opacity duration-300" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 bg-black/10 z-20 sm:hidden transition-opacity duration-75" onClick={() => setSidebarOpen(false)} />
       )}
 
       <Sidebar
