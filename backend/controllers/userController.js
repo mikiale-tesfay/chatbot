@@ -5,13 +5,14 @@ import User from "../models/userModel.js";
 const generateTokenAndSetCookie = (res, id) => {
   const token = jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
 
-  // Attach token to an HTTP-Only Cookie
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.cookie("jwt", token, {
     httpOnly: true,
-    // secure: process.env.NODE_ENV === "production",
-    secure: false,
-    sameSite: "lax",
+    secure: isProduction, // ✅ true in production, false in development
+    sameSite: isProduction ? "none" : "lax", // ✅ 'none' in production
     maxAge: 30 * 24 * 60 * 60 * 1000,
+    // domain: isProduction ? ".onrender.com" : undefined, // Optional but helpful
   });
 };
 

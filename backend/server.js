@@ -16,8 +16,11 @@ const app = express();
 //connectDB();
 app.use(
   cors({
-    // origin: "http://localhost:5173",
-    origin: ["http://localhost:5173", "https://mkchat-nine.vercel.app"],
+    origin: [
+      "http://localhost:5173",
+      "https://mkchat-nine.vercel.app", // Make sure this is the exact URL
+      "https://mkchat-nine.vercel.app/", // Sometimes trailing slash matters
+    ],
     credentials: true,
   }),
 );
