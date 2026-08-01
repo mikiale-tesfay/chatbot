@@ -4,7 +4,6 @@ import { useAuth } from "../contexts/AuthContext";
 
 const Sidebar = ({ chats, sidebarOpen, setSidebarOpen, newChat, loadChat, deleteChat, currentChat }) => {
   const user = useAuth((s) => s.user);
-  console.log("Sidebar user:", user);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredChats = chats?.filter((chat) => chat.messages[0]?.content.toLowerCase().includes(searchQuery.toLowerCase())) || [];
@@ -125,10 +124,10 @@ const Sidebar = ({ chats, sidebarOpen, setSidebarOpen, newChat, loadChat, delete
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                {user ? <span>{user.user.name?.charAt(0)?.toUpperCase()}</span> : <User />}
+                {user ? <span>{user.user?.name?.charAt(0)?.toUpperCase()}</span> : <User />}
               </div>
               <div className="text-left">
-                <p className="text-sm font-medium text-gray-700 leading-none">{user ? user.user.name?.split(" ")[0] : "Guest"}</p>
+                <p className="text-sm font-medium text-gray-700 leading-none">{user ? user.user?.name?.split(" ")[0] : "Guest"}</p>
                 <p className="text-xs text-gray-400 mt-0.5">Free Plan</p>
               </div>
             </div>
