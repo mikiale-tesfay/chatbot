@@ -8,6 +8,7 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -35,11 +36,15 @@ export default function AuthPage() {
     const payload = isLogin ? { email: formData.email, password: formData.password } : formData;
     const URL = isLogin ? "/users/login" : "/users/register";
 
-    const res = await API.post(`${URL}`, payload);
-    console.log("AUTH RES: ", res.data);
-    login(res.data);
-
-    navigate("/");
+    try {
+      const res = await API.post(`${URL}`, payload);
+      login(res.data);
+      setError(null);
+      navigate("/");
+    } catch (err) {
+      console.error("AUTH ERR: ", err.response.data.message);
+      setError(err.response.data.message);
+    }
   };
 
   return (
@@ -210,6 +215,10 @@ export default function AuthPage() {
               {isLogin ? "Sign In" : "Register Account"}
               <ArrowRight className="h-4 w-4" />
             </button>
+
+            <div className="text-center text-sm text-red-600 mt-2 border p-5">
+              <p>{error}</p>
+            </div>
           </form>
         </div>
       </div>
