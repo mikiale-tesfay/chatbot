@@ -41,7 +41,7 @@ const ProfileSection = () => {
           ) : (
             <Link to={"/auth"} className="flex gap-2 items-center p-3 border-y border-gray-200 hover:bg-gray-50 ">
               <User size={16} />
-              Login
+              Signin
             </Link>
           )}
 
