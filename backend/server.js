@@ -17,7 +17,7 @@ const app = express();
 app.use(
   cors({
     // origin: "http://localhost:5173",
-    origin: ["http://localhost:5173", "https://chatbot-backend-w9cw.onrender.com/api"],
+    origin: ["http://localhost:5173", "https://mkchat-nine.vercel.app"],
     credentials: true,
   }),
 );
