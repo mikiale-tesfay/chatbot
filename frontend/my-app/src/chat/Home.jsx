@@ -1,18 +1,17 @@
 import { useState, useEffect, useRef } from "react";
-import { Send, Bot, Loader2, AudioLines, SidebarIcon, Plus, Globe, BotIcon, X } from "lucide-react";
+import { Bot, Loader2, SidebarIcon, X, ArrowUp, PenLine } from "lucide-react";
+import { Copy, RotateCw, ThumbsUp, ThumbsDown, Volume2, Forward } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { API } from "../api/Axios";
 import { useAuth } from "../contexts/AuthContext";
-import ProfileSection from "../components/ProfilePopup";
 import Sidebar from "../components/Sidebar";
 import { Link } from "react-router-dom";
+import ProfilePopup from "../components/ProfilePopup";
 
 function HomePage() {
   const { user } = useAuth();
 
-  const [searchMode, setSearchMode] = useState(false);
-  const [deepThink, setDeepThink] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const [chats, setChats] = useState([]);
@@ -163,7 +162,7 @@ function HomePage() {
 
   if (loginModalOpen) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50 relative">
+      <div className="flex items-center justify-center bg-gray-50 relative h-screen">
         <div className="text-center bg-white p-8 rounded-lg shadow-md relative">
           <X onClick={() => setLoginModalOpen(false)} className="absolute top-4 right-4 cursor-pointer text-gray-500 hover:text-gray-700" />
           {/* SVG */}
@@ -205,7 +204,7 @@ function HomePage() {
       />
 
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <div className="flex items-center px-3 py-3 gap-3 shrink-0 justify-between sticky top-0">
+        <div className="flex items-center px-3 py-3 gap-3 shrink-0 justify-between  top-0 bg-transparent">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className={`${sidebarOpen && "opacity-0"} p-2 hover:bg-gray-100 rounded-lg transition-colors`}
@@ -213,74 +212,18 @@ function HomePage() {
             <SidebarIcon size={20} />
           </button>
           <div className="">
-            <ProfileSection />
+            <ProfilePopup />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-gray-50/50 pt-5">
-          <div className="max-w-3xl mx-auto space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 ">
+          <div className="max-w-3xl mx-auto overflow-y-auto space-y-4 min-h-[calc(100vh-200px)]">
             {messages?.length === 0 && (
-              <div className="text-center text-gray-500 mt-20">
-                <div className="">
-                  <h1 className="text-4xl font-bold text-gray-900 mb-2">Hi, {user?.name.split(" ")[0]} 👋</h1>
-                  <p className="text-gray-500 text-lg">What can I help you with today?</p>
-                </div>
+              <div className="mt-20">
+                <p className="text-xl font-semibold font-sans">Hey {user?.name?.split(" ")[0]} 👋 </p>
+                <p>welcome in! What"s on your mind?</p>
 
-                <div className="p-4 shrink-0">
-                  <div className="max-w-3xl mx-auto">
-                    <div className="flex flex-col gap-2 bg-white border border-blue-300 rounded-2xl shadow-s hover:shadow-md focus-within:shadow-lg focus-within:border-blue-400 transition-all duration-200 p-1.5">
-                      <textarea
-                        ref={textareaRef}
-                        value={inputMessage}
-                        onChange={handleInputChange}
-                        onKeyDown={handleKeyPress}
-                        placeholder="Ask me anything..."
-                        className="flex-1 resize-none border-0 bg-transparent focus:outline-none focus:ring-0 text-[15px] py-2 px-2 leading-relaxed min-h-11 max-h-50"
-                        rows="2"
-                      />
-
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2">
-                          <button
-                            className={`${deepThink ? "bg-blue-100 text-blue-700 border-blue-500" : "border-blue-200"} border border-blue-200  rounded-xl flex gap-1 items-center px-3 py-1`}
-                            onClick={() => setDeepThink(!deepThink)}
-                          >
-                            <BotIcon size={14} /> Deep Think
-                          </button>
-
-                          <button
-                            className={`border ${searchMode ? "bg-blue-100 text-blue-700 border-blue-500" : "border-blue-200"} rounded-xl flex gap-1 items-center px-3 py-1`}
-                            onClick={() => setSearchMode(!searchMode)}
-                          >
-                            <Globe size={14} /> Search
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          <button className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200">
-                            <Plus size={18} />
-                          </button>
-                          <button className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200">
-                            <AudioLines size={18} />
-                          </button>
-                          <button
-                            onClick={sendMessage}
-                            disabled={isLoading || !inputMessage.trim()}
-                            className={`p-2.5 rounded-xl transition-all duration-200 ${
-                              !inputMessage.trim() || isLoading
-                                ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                                : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/25 active:scale-95"
-                            }`}
-                          >
-                            <Send size={18} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col items-center justify-center text-center">
+                <div className="flex flex-col items- justify-center text-center">
                   <div className="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-2 mt-8">
                     {suggestionPrompts.map((suggestion, idx) => (
                       <button
@@ -300,15 +243,32 @@ function HomePage() {
             {messages?.map((message, index) => {
               const isUser = message.role === "user";
               return (
-                <div key={index} className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
-                  <div
-                    className={`ai-response rounded-xl transition-all
+                <div>
+                  <div key={index} className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
+                    <div
+                      className={`ai-response rounded-xl transition-all
                       ${isUser ? "group bg-gray-100 px-4 py-2.5  max-w-[85%] sm:max-w-[70%]" : "px-3 py-5 max-w-full border-none"}`}
-                  >
-                    <div className="prose prose-[28px] max-w-none wrap-break-word overflow-x-auto leading-9">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+                    >
+                      <div className="prose prose-[28px] max-w-none wrap-break-word overflow-x-auto leading-9">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+                      </div>
                     </div>
                   </div>
+                  {isUser ? (
+                    <div className="flex items-center justify-end mt-2 mr-2 gap-6 text-gray-500">
+                      <Copy className="h-4 w-4" />
+                      <PenLine className="h-4 w-4" />
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-6 text-gray-500 pl-3">
+                      <Copy className="h-5 w-5" />
+                      <RotateCw className="h-5 w-5" />
+                      <ThumbsUp className="h-5 w-5" />
+                      <ThumbsDown className="h-5 w-5" />
+                      <Volume2 className="h-5 w-5" />
+                      <Forward className="h-5 w-5" />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -332,61 +292,34 @@ function HomePage() {
         </div>
 
         {/* Input Area */}
-        {messages?.length > 0 && (
-          <div className="p-4 shrink-0">
-            <div className="max-w-3xl mx-auto">
-              <div className="flex flex-col gap-2 bg-white border border-blue-300 rounded-2xl shadow-s hover:shadow-md focus-within:shadow-lg focus-within:border-blue-400 transition-all duration-200 p-1.5">
-                <textarea
-                  ref={textareaRef}
-                  value={inputMessage}
-                  onChange={handleInputChange}
-                  onKeyDown={handleKeyPress}
-                  placeholder="Ask me anything..."
-                  className="flex-1 resize-none border-0 bg-transparent focus:outline-none focus:ring-0 text-[15px] py-2 px-2 leading-relaxed min-h-11 max-h-50"
-                  rows="1"
-                />
 
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <button
-                      className={`${deepThink ? "bg-blue-100 text-blue-700 border-blue-500" : "border-blue-200"} border border-blue-200  rounded-xl flex gap-1 items-center px-3 py-1`}
-                      onClick={() => setDeepThink(!deepThink)}
-                    >
-                      <BotIcon size={14} /> Deep Think
-                    </button>
+        <div className="p-4 shrink-0">
+          <div className="max-w-3xl mx-auto">
+            <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-2xl shadow-s focus-within:border-green-800 transition-all duration-200 p-3">
+              <textarea
+                ref={textareaRef}
+                value={inputMessage}
+                onChange={handleInputChange}
+                onKeyDown={handleKeyPress}
+                placeholder="What's on your mind?"
+                className="flex-1 resize-none border-0 bg-transparent focus:outline-none focus:ring-0 text-[15px] py-2 px-2 leading-relaxed min-h-11 max-h-50 placeholder:text-lg"
+                rows="1"
+              />
 
-                    <button
-                      className={`border ${searchMode ? "bg-blue-100 text-blue-700 border-blue-500" : "border-blue-200"} rounded-xl flex gap-1 items-center px-3 py-1`}
-                      onClick={() => setSearchMode(!searchMode)}
-                    >
-                      <Globe size={14} /> Search
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200">
-                      <Plus size={18} />
-                    </button>
-                    <button className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200">
-                      <AudioLines size={18} />
-                    </button>
-                    <button
-                      onClick={sendMessage}
-                      disabled={isLoading || !inputMessage.trim()}
-                      className={`p-2.5 rounded-xl transition-all duration-200 ${
-                        !inputMessage.trim() || isLoading
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-500/25 active:scale-95"
-                      }`}
-                    >
-                      <Send size={18} />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <button
+                onClick={sendMessage}
+                disabled={isLoading || !inputMessage.trim()}
+                className={`p-2.5 rounded-xl transition-all duration-200 ${
+                  !inputMessage.trim() || isLoading
+                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "bg-green-900 text-white hover:bg-green-800 hover:shadow-lg hover:shadow-blue-500/25 active:scale-95"
+                }`}
+              >
+                <ArrowUp size={18} />
+              </button>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
